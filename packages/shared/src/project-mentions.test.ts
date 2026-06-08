@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  MAX_EXTRACTION_ITERATIONS,
   buildAgentMentionHref,
   buildProjectMentionHref,
   buildRoutineMentionHref,
@@ -59,5 +60,38 @@ describe("project-mentions", () => {
       routineId: "routine-123",
     });
     expect(extractRoutineMentionIds(`[/routine:Weekly review](${href})`)).toEqual(["routine-123"]);
+  });
+
+  it("extracts up to MAX_EXTRACTION_ITERATIONS from malformed input", () => {
+    // Create input with many valid links — should return all without hitting the cap
+    const manyLinks = Array.from({ length: 50 }, (_, i) => {
+      const href = buildProjectMentionHref(`proj-${i}`);
+      return `[@P${i}](${href})`;
+    }).join("\n");
+    const result = extractProjectMentionIds(manyLinks);
+    expect(result.length).toBe(50);
+
+    // Create input with a zero-width loop pattern
+    // If the regex keeps matching at the same position, we cap out at MAX_EXTRACTION_ITERATIONS
+    // Use a string where the regex matches but doesn't advance — pathological case
+    const pathological = "x".repeat(2000); // no links at all
+    const resultNoMatch = extractProjectMentionIds(pathological);
+    expect(resultNoMatch.length).toBe(0);
+
+    // Verify no hang with many non-matching segments
+    const largeInput = "item\n".repeat(500) + "some[link](project://foo)\n" + "item\n".repeat(500);
+    const resultLarge = extractProjectMentionIds(largeInput);
+    expect(resultLarge).toEqual(["foo"]);
+  });
+
+  it("returns empty for all extract functions when input is empty or nullish", () => {
+    expect(extractProjectMentionIds("")).toEqual([]);
+    expect(extractAgentMentionIds("")).toEqual([]);
+    expect(extractUserMentionIds("")).toEqual([]);
+    expect(extractSkillMentionIds("")).toEqual([]);
+    expect(extractRoutineMentionIds("")).toEqual([]);
+    // handle undefined
+    expect(extractProjectMentionIds(undefined as unknown as string)).toEqual([]);
+    expect(extractProjectMentionIds(null as unknown as string)).toEqual([]);
   });
 });

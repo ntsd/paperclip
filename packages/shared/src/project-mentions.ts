@@ -8,6 +8,9 @@ const HEX_COLOR_RE = /^[0-9a-f]{6}$/i;
 const HEX_COLOR_SHORT_RE = /^[0-9a-f]{3}$/i;
 const HEX_COLOR_WITH_HASH_RE = /^#[0-9a-f]{6}$/i;
 const HEX_COLOR_SHORT_WITH_HASH_RE = /^#[0-9a-f]{3}$/i;
+
+/** Max loop iterations for regex-based extraction to prevent hangs on malformed input. */
+export const MAX_EXTRACTION_ITERATIONS = 1_000;
 const PROJECT_MENTION_LINK_RE = /\[[^\]]*]\((project:\/\/[^)\s]+)\)/gi;
 const AGENT_MENTION_LINK_RE = /\[[^\]]*]\((agent:\/\/[^)\s]+)\)/gi;
 const USER_MENTION_LINK_RE = /\[[^\]]*]\((user:\/\/[^)\s]+)\)/gi;
@@ -202,7 +205,8 @@ export function extractProjectMentionIds(markdown: string): string[] {
   const ids = new Set<string>();
   const re = new RegExp(PROJECT_MENTION_LINK_RE);
   let match: RegExpExecArray | null;
-  while ((match = re.exec(markdown)) !== null) {
+  let iteration = 0;
+  while ((match = re.exec(markdown)) !== null && ++iteration < MAX_EXTRACTION_ITERATIONS) {
     const parsed = parseProjectMentionHref(match[1]);
     if (parsed) ids.add(parsed.projectId);
   }
@@ -214,7 +218,8 @@ export function extractAgentMentionIds(markdown: string): string[] {
   const ids = new Set<string>();
   const re = new RegExp(AGENT_MENTION_LINK_RE);
   let match: RegExpExecArray | null;
-  while ((match = re.exec(markdown)) !== null) {
+  let iteration = 0;
+  while ((match = re.exec(markdown)) !== null && ++iteration < MAX_EXTRACTION_ITERATIONS) {
     const parsed = parseAgentMentionHref(match[1]);
     if (parsed) ids.add(parsed.agentId);
   }
@@ -226,7 +231,8 @@ export function extractUserMentionIds(markdown: string): string[] {
   const ids = new Set<string>();
   const re = new RegExp(USER_MENTION_LINK_RE);
   let match: RegExpExecArray | null;
-  while ((match = re.exec(markdown)) !== null) {
+  let iteration = 0;
+  while ((match = re.exec(markdown)) !== null && ++iteration < MAX_EXTRACTION_ITERATIONS) {
     const parsed = parseUserMentionHref(match[1]);
     if (parsed) ids.add(parsed.userId);
   }
@@ -238,7 +244,8 @@ export function extractSkillMentionIds(markdown: string): string[] {
   const ids = new Set<string>();
   const re = new RegExp(SKILL_MENTION_LINK_RE);
   let match: RegExpExecArray | null;
-  while ((match = re.exec(markdown)) !== null) {
+  let iteration = 0;
+  while ((match = re.exec(markdown)) !== null && ++iteration < MAX_EXTRACTION_ITERATIONS) {
     const parsed = parseSkillMentionHref(match[1]);
     if (parsed) ids.add(parsed.skillId);
   }
@@ -250,7 +257,8 @@ export function extractRoutineMentionIds(markdown: string): string[] {
   const ids = new Set<string>();
   const re = new RegExp(ROUTINE_MENTION_LINK_RE);
   let match: RegExpExecArray | null;
-  while ((match = re.exec(markdown)) !== null) {
+  let iteration = 0;
+  while ((match = re.exec(markdown)) !== null && ++iteration < MAX_EXTRACTION_ITERATIONS) {
     const parsed = parseRoutineMentionHref(match[1]);
     if (parsed) ids.add(parsed.routineId);
   }

@@ -1094,6 +1094,7 @@ export {
   type ParsedRoutineMention,
   type ParsedSkillMention,
   type ParsedUserMention,
+  MAX_EXTRACTION_ITERATIONS,
 } from "./project-mentions.js";
 
 export {
