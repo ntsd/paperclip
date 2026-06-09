@@ -1,4 +1,5 @@
 import pc from "picocolors";
+import { asString, asRecord, asNumber } from "@paperclipai/adapter-utils/cli/format-event.js";
 
 function safeJsonParse(text: string): unknown {
   try {
@@ -6,19 +7,6 @@ function safeJsonParse(text: string): unknown {
   } catch {
     return null;
   }
-}
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asNumber(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
 function errorText(value: unknown): string {

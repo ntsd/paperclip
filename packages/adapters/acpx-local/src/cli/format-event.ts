@@ -1,4 +1,5 @@
 import pc from "picocolors";
+import { asString, asNumber, stringifyUnknown } from "@paperclipai/adapter-utils/cli/format-event.js";
 
 function parseJson(line: string): Record<string, unknown> | null {
   try {
@@ -7,24 +8,6 @@ function parseJson(line: string): Record<string, unknown> | null {
     return parsed as Record<string, unknown>;
   } catch {
     return null;
-  }
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asNumber(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function stringify(value: unknown): string {
-  if (typeof value === "string") return value;
-  if (value === null || value === undefined) return "";
-  try {
-    return JSON.stringify(value, null, 2);
-  } catch {
-    return String(value);
   }
 }
 
@@ -90,7 +73,7 @@ export function printAcpxStreamEvent(raw: string, debug: boolean): void {
     const isError = status === "failed" || status === "cancelled";
     console.log((isError ? pc.red : pc.yellow)(`${header}${idSuffix}`));
     if (parsed.input !== undefined) {
-      console.log(pc.gray(stringify(parsed.input)));
+      console.log(pc.gray(stringifyUnknown(parsed.input)));
     } else {
       const text = asString(parsed.text).trim();
       if (text) console.log(pc.gray(text));
@@ -100,7 +83,7 @@ export function printAcpxStreamEvent(raw: string, debug: boolean): void {
   if (type === "acpx.tool_result") {
     const isError = parsed.isError === true || parsed.error !== undefined;
     console.log((isError ? pc.red : pc.cyan)(`tool_result: ${asString(parsed.name, "acp_tool")}`));
-    const content = stringify(parsed.content ?? parsed.output ?? parsed.error);
+    const content = stringifyUnknown(parsed.content ?? parsed.output ?? parsed.error);
     if (content) console.log((isError ? pc.red : pc.gray)(content));
     return;
   }

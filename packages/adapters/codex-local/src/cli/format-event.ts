@@ -1,34 +1,5 @@
 import pc from "picocolors";
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
-
-function asNumber(value: unknown, fallback = 0): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
-}
-
-function errorText(value: unknown): string {
-  if (typeof value === "string") return value;
-  const rec = asRecord(value);
-  if (!rec) return "";
-  const msg =
-    (typeof rec.message === "string" && rec.message) ||
-    (typeof rec.error === "string" && rec.error) ||
-    (typeof rec.code === "string" && rec.code) ||
-    "";
-  if (msg) return msg;
-  try {
-    return JSON.stringify(rec);
-  } catch {
-    return "";
-  }
-}
+import { asString, asNumber, asRecord, errorText } from "@paperclipai/adapter-utils/cli/format-event.js";
 
 function printItemStarted(item: Record<string, unknown>): boolean {
   const itemType = asString(item.type);
@@ -194,7 +165,7 @@ export function printCodexStreamEvent(raw: string, _debug: boolean): void {
     const cost = asNumber(parsed.total_cost_usd);
     const isError = parsed.is_error === true;
     const subtype = asString(parsed.subtype);
-    const errors = Array.isArray(parsed.errors) ? parsed.errors.map(errorText).filter(Boolean) : [];
+    const errors = Array.isArray(parsed.errors) ? parsed.errors.map((value) => JSON.stringify(value)).filter(Boolean) : [];
 
     console.log(
       pc.blue(`tokens: in=${input} out=${output} cached=${cached} cost=$${cost.toFixed(6)}`),

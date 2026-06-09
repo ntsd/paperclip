@@ -1,5 +1,6 @@
 import pc from "picocolors";
 import { parseCursorCloudStdoutLine } from "../ui/parse-stdout.js";
+import { asString } from "@paperclipai/adapter-utils/cli/format-event.js";
 
 export function printCursorCloudEvent(raw: string, _debug: boolean): void {
   const entries = parseCursorCloudStdoutLine(raw, new Date().toISOString());

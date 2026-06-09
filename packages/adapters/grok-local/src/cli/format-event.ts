@@ -1,13 +1,5 @@
 import pc from "picocolors";
-
-function asRecord(value: unknown): Record<string, unknown> | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
-  return value as Record<string, unknown>;
-}
-
-function asString(value: unknown, fallback = ""): string {
-  return typeof value === "string" ? value : fallback;
-}
+import { asString } from "@paperclipai/adapter-utils/cli/format-event.js";
 
 export function printGrokStreamEvent(raw: string, _debug: boolean): void {
   const line = raw.trim();
@@ -54,6 +46,5 @@ export function printGrokStreamEvent(raw: string, _debug: boolean): void {
     return;
   }
 
-  const payload = asRecord(parsed);
-  console.log(pc.gray(`event: ${type || "unknown"} ${payload ? JSON.stringify(payload) : line}`));
+  console.log(pc.gray(`event: ${type || "unknown"} ${parsed ? JSON.stringify(parsed) : line}`));
 }

@@ -1,4 +1,5 @@
 import pc from "picocolors";
+import { asString } from "@paperclipai/adapter-utils/cli/format-event.js";
 
 export function printOpenClawGatewayStreamEvent(raw: string, debug: boolean): void {
   const line = raw.trim();

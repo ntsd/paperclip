@@ -1,4 +1,10 @@
 import pc from "picocolors";
+import { asString, asNumber } from "@paperclipai/adapter-utils/cli/format-event.js";
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  return value as Record<string, unknown>;
+}
 
 function asErrorText(value: unknown): string {
   if (typeof value === "string") return value;
@@ -50,11 +56,11 @@ export function printClaudeStreamEvent(raw: string, debug: boolean): void {
     return;
   }
 
-  const type = typeof parsed.type === "string" ? parsed.type : "";
+  const type = asString(parsed.type);
 
   if (type === "system" && parsed.subtype === "init") {
-    const model = typeof parsed.model === "string" ? parsed.model : "unknown";
-    const sessionId = typeof parsed.session_id === "string" ? parsed.session_id : "";
+    const model = asString(parsed.model);
+    const sessionId = asString(parsed.session_id);
     console.log(pc.blue(`Claude initialized (model: ${model}${sessionId ? `, session: ${sessionId}` : ""})`));
     return;
   }
@@ -68,15 +74,15 @@ export function printClaudeStreamEvent(raw: string, debug: boolean): void {
     for (const blockRaw of content) {
       if (typeof blockRaw !== "object" || blockRaw === null || Array.isArray(blockRaw)) continue;
       const block = blockRaw as Record<string, unknown>;
-      const blockType = typeof block.type === "string" ? block.type : "";
+      const blockType = asString(block.type);
       if (blockType === "text") {
-        const text = typeof block.text === "string" ? block.text : "";
+        const text = asString(block.text);
         if (text) console.log(pc.green(`assistant: ${text}`));
       } else if (blockType === "thinking") {
-        const text = typeof block.thinking === "string" ? block.thinking : "";
+        const text = asString(block.thinking);
         if (text) console.log(pc.gray(`thinking: ${text}`));
       } else if (blockType === "tool_use") {
-        const name = typeof block.name === "string" ? block.name : "unknown";
+        const name = asString(block.name);
         console.log(pc.yellow(`tool_call: ${name}`));
         if (block.input !== undefined) {
           console.log(pc.gray(JSON.stringify(block.input, null, 2)));
@@ -95,7 +101,7 @@ export function printClaudeStreamEvent(raw: string, debug: boolean): void {
     for (const blockRaw of content) {
       if (typeof blockRaw !== "object" || blockRaw === null || Array.isArray(blockRaw)) continue;
       const block = blockRaw as Record<string, unknown>;
-      if (typeof block.type === "string" && block.type === "tool_result") {
+      if (asString(block.type) === "tool_result") {
         printToolResult(block);
       }
     }
@@ -103,17 +109,14 @@ export function printClaudeStreamEvent(raw: string, debug: boolean): void {
   }
 
   if (type === "result") {
-    const usage =
-      typeof parsed.usage === "object" && parsed.usage !== null && !Array.isArray(parsed.usage)
-        ? (parsed.usage as Record<string, unknown>)
-        : {};
-    const input = Number(usage.input_tokens ?? 0);
-    const output = Number(usage.output_tokens ?? 0);
-    const cached = Number(usage.cache_read_input_tokens ?? 0);
-    const cost = Number(parsed.total_cost_usd ?? 0);
-    const subtype = typeof parsed.subtype === "string" ? parsed.subtype : "";
+    const usage = asRecord(parsed.usage);
+    const input = asNumber(usage?.input_tokens);
+    const output = asNumber(usage?.output_tokens);
+    const cached = asNumber(usage?.cache_read_input_tokens);
+    const cost = asNumber(parsed.total_cost_usd);
+    const subtype = asString(parsed.subtype);
     const isError = parsed.is_error === true;
-    const resultText = typeof parsed.result === "string" ? parsed.result : "";
+    const resultText = asString(parsed.result);
     if (resultText) {
       console.log(pc.green("result:"));
       console.log(resultText);
